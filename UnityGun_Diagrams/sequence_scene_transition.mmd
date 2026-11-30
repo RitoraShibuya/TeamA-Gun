@@ -1,0 +1,15 @@
+sequenceDiagram
+autonumber
+participant GM1 as Current StageManager
+participant UM as UIManager
+participant M1 as Current MainUI
+participant GM2 as Next StageManager
+participant M2 as Next MainUI
+
+GM1->>UM: UnregisterMainUI()
+GM1->>M1: Destroy MainUI
+Note over UM: UIManager remains alive
+GM1->>GM1: ChangeScene(sceneName, waitTime)
+GM2->>M2: Instantiate MainUI
+M2-->>GM2: MainUI reference
+GM2->>UM: RegisterMainUI(M2)

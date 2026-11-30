@@ -1,0 +1,14 @@
+sequenceDiagram
+autonumber
+participant SM as StageManager
+participant UM as UIManager
+participant MUI as MainUI
+participant ES as EnemySpawner
+
+SM->>MUI: Instantiate MainUI
+MUI-->>SM: MainUI reference
+SM->>UM: RegisterMainUI(MUI)
+SM->>ES: Instantiate EnemySpawner
+SM->>ES: Configure spawn settings
+SM->>ES: StartSpawning()
+Note over UM: UIManager persists across scenes

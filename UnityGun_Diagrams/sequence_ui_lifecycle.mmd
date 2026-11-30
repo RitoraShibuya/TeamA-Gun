@@ -1,0 +1,20 @@
+sequenceDiagram
+autonumber
+participant SM as StageManager
+participant P as Player
+participant UM as UIManager
+participant PUI as PlayerUI
+
+SM->>P: Instantiate Player
+P->>UM: CreatePlayerUI(playerId)
+UM->>PUI: Instantiate PlayerUI prefab
+PUI-->>UM: PlayerUI instance
+UM->>UM: Register playerId -> PlayerUI
+UM-->>P: Return PlayerUI reference
+P->>P: Store PlayerUI reference
+P->>PUI: Initialize display
+
+Note over P,UM: On Player despawn
+P->>UM: DestroyPlayerUI(playerId)
+UM->>UM: Remove registry entry
+UM->>PUI: Destroy PlayerUI

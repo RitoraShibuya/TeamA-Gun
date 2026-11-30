@@ -1,0 +1,24 @@
+sequenceDiagram
+autonumber
+participant GC as GunController
+participant P as Player
+participant Cam as Camera
+participant Col as Hit Collider
+participant H as HealthInterface
+participant E as EnemyBase
+
+GC->>GC: Receive gun input
+GC->>GC: Convert to Screen coordinates
+GC->>P: UpdateReticle(screenPosition)
+P->>P: Store reticle position
+P->>Cam: ScreenPointToRay(position)
+Cam-->>P: Ray
+P->>Col: Physics.Raycast(ray)
+Col-->>P: RaycastHit
+P->>P: Read hit.collider Tag
+P->>P: Resolve HitType and base damage
+P->>H: TakeDamage(baseDamage, hitType)
+Note over P,H: HealthInterface is found on the hit object or its parent
+H->>E: EnemyBase.TakeDamage(...)
+E->>E: Apply enemy-specific damage rules
+E->>E: Update HP / death check

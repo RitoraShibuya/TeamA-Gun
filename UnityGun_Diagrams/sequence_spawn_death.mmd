@@ -1,0 +1,26 @@
+sequenceDiagram
+autonumber
+participant SM as StageManager
+participant ES as EnemySpawner
+participant E as EnemyBase
+participant B as Boss
+
+SM->>ES: Create and configure Spawner
+SM->>ES: StartSpawning()
+
+loop At configured intervals
+  ES->>E: Instantiate normal enemy
+  ES->>E: Subscribe to OnDeath
+  Note over ES,E: Normal-enemy death event is relayed by Spawner,\nbut Stage1/Stage2 do not need to subscribe
+end
+
+opt Stage3 boss encounter
+  SM->>ES: SpawnBoss()
+  ES->>B: Instantiate Boss
+  ES->>B: Subscribe to Boss.OnDeath
+  B->>B: HP reaches zero
+  B-->>ES: OnDeath
+  ES->>ES: HandleBossDeath()
+  ES-->>SM: OnBossDied(boss)
+  SM->>SM: Start clear animation / progress stage
+end

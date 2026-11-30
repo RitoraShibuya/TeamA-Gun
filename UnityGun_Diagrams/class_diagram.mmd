@@ -1,0 +1,179 @@
+classDiagram
+direction TB
+
+class GameManagerBase {
+  <<abstract>>
+  #isTransitioning : bool
+  #phase : GamePhase
+  #timer : float
+  +ChangeScene(sceneName, waitTime)
+  +ManagePhase()
+  +ManageTimer()
+}
+class TitleManager {
+  +CheckGunReadiness()
+  +StartGame()
+}
+class Stage1Manager
+class Stage2Manager
+class Stage3Manager {
+  +HandleBossDied(boss)
+  +PlayClearAnimation()
+}
+GameManagerBase <|-- TitleManager
+GameManagerBase <|-- Stage1Manager
+GameManagerBase <|-- Stage2Manager
+GameManagerBase <|-- Stage3Manager
+
+class EnemySpawner {
+  -spawnInterval : float
+  -spawnTimer : float
+  -spawnedEnemies : List~EnemyBase~
+  +OnEnemyDied : event
+  +OnBossDied : event
+  +StartSpawning()
+  +StopSpawning()
+  +SpawnEnemy()
+  +SpawnBoss()
+  -SubscribeEnemyDeath(enemy)
+  -SubscribeBossDeath(boss)
+  -HandleEnemyDeath(enemy)
+  -HandleBossDeath(boss)
+}
+Stage1Manager --> EnemySpawner : create / manage
+Stage2Manager --> EnemySpawner : create / manage
+Stage3Manager --> EnemySpawner : create / manage
+Stage1Manager ..> EnemySpawner : spawn control
+Stage2Manager ..> EnemySpawner : spawn control
+Stage3Manager ..> EnemySpawner : subscribe OnBossDied
+
+class GunController {
+  -devicePlayerMap : Dictionary
+  -players : Player[]
+  +InitializeDevices()
+  +DetectDevices()
+  +ReceiveInput()
+  +ConvertToScreenPosition()
+  +CheckDeviceReadiness()
+  +NotifyPlayerInput()
+}
+class Player {
+  -playerId : int
+  -reticlePosition : Vector2
+  -score : int
+  -isGunConnected : bool
+  -playerUI : PlayerUI
+  +UpdateReticle(position)
+  +SetGunConnectionStatus(connected)
+  +Shoot()
+  +AddScore(value)
+  +TakeDamage(baseDamage, hitType)
+  +InitializeUI()
+  +DestroyUI()
+}
+GunController --> Player : coordinates / connection status
+Stage1Manager --> Player : spawn / manage
+Stage2Manager --> Player : spawn / manage
+Stage3Manager --> Player : spawn / manage
+
+class HealthInterface {
+  <<interface>>
+  +TakeDamage(baseDamage, hitType)
+}
+HealthInterface <|.. Player
+HealthInterface <|.. EnemyBase
+
+class HitType {
+  <<enumeration>>
+  Normal
+  WeakPoint
+  Armor
+  Shield
+}
+Player ..> HitType : reads Collider Tag
+Player ..> HealthInterface : Raycast hit
+Player ..> EnemyBase : obtains parent HealthInterface
+
+class EnemyBase {
+  <<abstract>>
+  #hp : int
+  #moveSpeed : float
+  #attackInterval : float
+  #weakPointMultiplier : float
+  #attackTarget : Player
+  +OnDeath : event
+  +TakeDamage(baseDamage, hitType)
+  +Die()
+  +SelectTarget()
+  +ManageAttack()
+  #ExecuteAttack()
+}
+class Enemy1
+class Enemy2 {
+  +MoveWeakPoint()
+}
+class Boss
+EnemyBase <|-- Enemy1
+EnemyBase <|-- Enemy2
+EnemyBase <|-- Boss
+EnemySpawner --> EnemyBase : spawn / monitor
+EnemySpawner --> Boss : spawn / monitor
+EnemyBase ..> Player : attack target / damage
+
+class UIManager {
+  <<Singleton, persistent>>
+  -mainUI : MainUI
+  -playerUIMap : Dictionary
+  -titleUI : TitleUI
+  -fadeUI : FadeUI
+  +RegisterMainUI(ui)
+  +UnregisterMainUI()
+  +GetMainUI()
+  +CreatePlayerUI(playerId)
+  +GetPlayerUI(playerId)
+  +DestroyPlayerUI(playerId)
+  +RegisterTitleUI(ui)
+  +RegisterFadeUI(ui)
+}
+class MainUI {
+  +UpdateTime(time)
+  +UpdateStageInfo(info)
+}
+class PlayerUI {
+  -playerId : int
+  +UpdateReticle(position)
+  +UpdateScore(score)
+  +UpdateHP(hp)
+}
+class TitleUI
+class FadeUI
+GameManagerBase --> MainUI : creates / destroys
+GameManagerBase --> UIManager : register / unregister
+Player --> UIManager : request PlayerUI
+Player --> PlayerUI : holds reference / updates
+UIManager o-- MainUI : reference
+UIManager o-- PlayerUI : registry
+UIManager o-- TitleUI
+UIManager o-- FadeUI
+
+class SoundManager {
+  <<Singleton>>
+  +PlaySE(type : SEType)
+  +PlayBGM(type : BGMType)
+  +SetBGMVolume(value)
+  +SetSEVolume(value)
+  +SetIndividualVolume(type, value)
+}
+class SEType {
+  <<enumeration>>
+}
+class BGMType {
+  <<enumeration>>
+}
+SoundManager --> SEType
+SoundManager --> BGMType
+Player ..> SoundManager : PlaySE
+EnemyBase ..> SoundManager : PlaySE
+MainUI ..> SoundManager : PlaySE
+PlayerUI ..> SoundManager : PlaySE
+GameManagerBase ..> SoundManager : PlaySE / PlayBGM
