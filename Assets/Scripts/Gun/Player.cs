@@ -5,22 +5,20 @@ using UnityEngine;
 /// プレイヤーのゲーム処理を管理する。
 /// GunControllerから入力を受け取り、照準・射撃・命中判定を行う。
 /// PlayerUIの生成はUIManagerに依頼する。
+/// ScoreInterfaceを実装し、撃破スコアを受け取る。
 /// </summary>
-public class Player : MonoBehaviour
+public class Player : MonoBehaviour, ScoreInterface
 {
     [Header("Player Settings")]
     [SerializeField] private int playerId;
 
     [Header("References")]
     [SerializeField] private Camera targetCamera;
+    [SerializeField] private HealthComponent healthComponent;
 
     [Header("Shooting Settings")]
     [SerializeField] private float maxShootDistance = 1000f;
     [SerializeField] private LayerMask hitLayers = ~0;
-
-    [Header("Score Settings")]
-    [SerializeField] private int normalHitScore = 100;
-    [SerializeField] private int weakPointHitScore = 200;
 
     // PlayerUI
     private PlayerUI playerUI;
@@ -44,12 +42,28 @@ public class Player : MonoBehaviour
         {
             targetCamera = Camera.main;
         }
+
+        if (healthComponent == null)
+        {
+            Debug.LogError("Player: HealthComponentが設定されていません。");
+        }
     }
 
     private void Start()
     {
         CreatePlayerUI();
-        UpdateScoreUI();
+
+        if (playerUI != null)
+        {
+            UpdateScoreUI();
+
+            if (healthComponent != null)
+            {
+                playerUI.UpdateHealth(healthComponent.CurrentHealth);
+            }
+
+            playerUI.UpdateCrosshair(aimPosition);
+        }
     }
 
     private void OnDestroy()
@@ -87,6 +101,11 @@ public class Player : MonoBehaviour
     public void SetAimPosition(Vector2 position)
     {
         aimPosition = position;
+
+        if (playerUI != null)
+        {
+            playerUI.UpdateCrosshair(aimPosition);
+        }
     }
 
     /// <summary>
@@ -126,13 +145,13 @@ public class Player : MonoBehaviour
 
         if (hitObject.CompareTag("WeakPoint"))
         {
-            ApplyHit(hit, HitType.WeakPoint);
+            ApplyDamage(hit, HitType.WeakPoint);
             return;
         }
 
         if (hitObject.CompareTag("Enemy"))
         {
-            ApplyHit(hit, HitType.Normal);
+            ApplyDamage(hit, HitType.Normal);
             return;
         }
 
@@ -142,17 +161,28 @@ public class Player : MonoBehaviour
     /// <summary>
     /// 命中対象にダメージを与える。
     /// </summary>
-    private void ApplyHit(RaycastHit hit, HitType hitType)
+    private void ApplyDamage(RaycastHit hit, HitType hitType)
     {
-        HealthInterface health =
-            hit.collider.GetComponentInParent<HealthInterface>();
+        HealthComponent targetHealth =
+            hit.collider.GetComponentInParent<HealthComponent>();
 
-        if (health != null)
+        if (targetHealth == null)
         {
-            health.TakeDamage(1, hitType);
+            Debug.LogWarning(
+                $"Player: {hit.collider.name} にHealthComponentがありません。"
+            );
+            return;
         }
 
-        AddScore(hitType);
+        HitDamage hitDamage = new HitDamage
+        {
+            Damage = 1,
+            HitType = hitType,
+            Attacker = gameObject,
+            Owner = gameObject
+        };
+
+        targetHealth.TakeDamage(hitDamage);
 
         Debug.Log(
             $"Player {playerId}: {hit.collider.name} に命中。HitType: {hitType}"
@@ -160,14 +190,11 @@ public class Player : MonoBehaviour
     }
 
     /// <summary>
-    /// スコアを加算する。
+    /// ScoreInterface。
+    /// 外部から撃破スコアを加算する。
     /// </summary>
-    private void AddScore(HitType hitType)
+    public void AddScore(int addScore)
     {
-        int addScore = hitType == HitType.WeakPoint
-            ? weakPointHitScore
-            : normalHitScore;
-
         score += addScore;
 
         UpdateScoreUI();
