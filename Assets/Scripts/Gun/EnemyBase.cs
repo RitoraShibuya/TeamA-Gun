@@ -10,6 +10,10 @@ using UnityEngine;
 [RequireComponent(typeof(HealthComponent))]
 public abstract class EnemyBase : MonoBehaviour
 {
+    [Header("References")]
+    [SerializeField]
+    private HealthComponent healthComponent;
+
     [Header("Enemy Status")]
     [SerializeField, Min(0.01f)]
     private float attackInterval = 1.0f;
@@ -19,8 +23,6 @@ public abstract class EnemyBase : MonoBehaviour
 
     [SerializeField, Min(0.0f)]
     private float moveSpeed = 1.0f;
-
-    private HealthComponent healthComponent;
 
     // 次の攻撃までの残り時間
     private float attackTimer;
@@ -38,9 +40,7 @@ public abstract class EnemyBase : MonoBehaviour
     public float MoveSpeed => moveSpeed;
 
     protected virtual void Awake()
-    {
-        healthComponent = GetComponent<HealthComponent>();
-
+    { 
         // 初回Tickで攻撃できるようにする
         attackTimer = 0.0f;
         isDead = false;

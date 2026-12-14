@@ -17,6 +17,10 @@ public class Player : MonoBehaviour, ScoreInterface
     [SerializeField] private HealthComponent healthComponent;
 
     [Header("Shooting Settings")]
+    [Tooltip("1発あたりの基本ダメージ")]
+    [SerializeField, Min(0)]
+    private int damage = 1;
+
     [SerializeField] private float maxShootDistance = 1000f;
     [SerializeField] private LayerMask hitLayers = ~0;
 
@@ -176,7 +180,7 @@ public class Player : MonoBehaviour, ScoreInterface
 
         HitDamage hitDamage = new HitDamage
         {
-            Damage = 1,
+            Damage = damage,
             HitType = hitType,
             Attacker = gameObject,
             Owner = gameObject

@@ -26,6 +26,10 @@ public class UIManager : MonoBehaviour
     [Header("UI Prefabs")]
     [SerializeField] private MainUI mainUIPrefab;
     [SerializeField] private PlayerUI playerUIPrefab;
+    [SerializeField] private TitleUI titleUIPrefab;
+    [SerializeField] private GameObject phaseStartUIPrefab;
+    [SerializeField] private GameObject phaseEndUIPrefab;
+    [SerializeField] private ClearUI clearUIPrefab;
 
     // UIManagerが生成したUIの参照一覧
     private readonly List<GameObject> uiList = new List<GameObject>();
@@ -81,6 +85,34 @@ public class UIManager : MonoBehaviour
         uiList.Add(playerUI.gameObject);
 
         return playerUI;
+    }
+
+    public TitleUI CreateTitleUI()
+    {
+        TitleUI ui = Instantiate(titleUIPrefab);
+        uiList.Add(ui.gameObject);
+        return ui;
+    }
+
+    public GameObject CreatePhaseStartUI()
+    {
+        GameObject ui = Instantiate(phaseStartUIPrefab);
+        uiList.Add(ui.gameObject);
+        return ui;
+    }
+
+    public GameObject CreatePhaseEndUI()
+    {
+        GameObject ui = Instantiate(phaseEndUIPrefab);
+        uiList.Add(ui.gameObject);
+        return ui;
+    }
+
+    public ClearUI CreateClearUI()
+    {
+        ClearUI ui = Instantiate(clearUIPrefab);
+        uiList.Add(ui.gameObject);
+        return ui;
     }
 
     /// <summary>
