@@ -64,10 +64,11 @@ MonoBehaviour:
   playerId: 0
   targetCamera: {fileID: 0}
   healthComponent: {fileID: 4333652282738268260}
+  damage: 1
   maxShootDistance: 1000
   hitLayers:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 8
 --- !u!114 &4333652282738268260
 MonoBehaviour:
   m_ObjectHideFlags: 0

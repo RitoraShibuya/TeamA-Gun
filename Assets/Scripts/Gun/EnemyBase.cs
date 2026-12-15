@@ -303,6 +303,9 @@ public abstract class EnemyBase : MonoBehaviour
         }
 
         attackCoroutine = StartCoroutine(AttackSequence());
+
+        navMeshAgent.isStopped = true;
+        navMeshAgent.velocity = Vector3.zero;
     }
 
     /// <summary>
@@ -371,6 +374,7 @@ public abstract class EnemyBase : MonoBehaviour
         if (navMeshAgent != null && navMeshAgent.isOnNavMesh)
         {
             navMeshAgent.isStopped = true;
+            navMeshAgent.velocity = Vector3.zero;
             navMeshAgent.ResetPath();
         }
 

@@ -44,9 +44,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a012dc4993f0d98409891609799d8913, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIManager
-  mainUIPrefab: {fileID: 5829305639600409898, guid: 89771be208b6de544b5b3c6870372c72, type: 3}
+  mainUIPrefab: {fileID: 2802720331839905716, guid: cd0490417404f394caf555fc064ef964, type: 3}
   playerUIPrefab: {fileID: 1035255377329703842, guid: c538ff1cc98d86642ade80ae8b4e1a5e, type: 3}
   titleUIPrefab: {fileID: 8689539660604302771, guid: 5dcd0230068f5f6418ac4f4ec5ef4174, type: 3}
-  phaseStartUIPrefab: {fileID: 7518573530082330492, guid: 507e7bf28ab8da144a7a3a1a3df302d0, type: 3}
-  phaseEndUIPrefab: {fileID: 7518573530082330492, guid: 507e7bf28ab8da144a7a3a1a3df302d0, type: 3}
+  phaseStartUIPrefab: {fileID: 7518573530082330492, guid: 0a85748e9038af0459534a05fb489cd7, type: 3}
+  phaseEndUIPrefab: {fileID: 7518573530082330492, guid: 3274dc1920c1f2d4296608f1d8279e2b, type: 3}
   clearUIPrefab: {fileID: 5850663454699692763, guid: 507e7bf28ab8da144a7a3a1a3df302d0, type: 3}
