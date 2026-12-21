@@ -1,9 +1,10 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// ゲーム中のPhase進行を管理する。
-/// Phase開始・終了演出のUI生成と待機時間を制御し、
+/// UIの生成・破棄と待機時間を制御し、
 /// EnemySpawnControllerにPhase開始を指示する。
 /// </summary>
 public class InGameManager : MonoBehaviour
@@ -11,6 +12,10 @@ public class InGameManager : MonoBehaviour
     [Header("References")]
     [SerializeField]
     private EnemySpawnController enemySpawnController;
+
+    [Header("Scene Settings")]
+    [SerializeField]
+    private string titleSceneName = "TitleScene";
 
     [Header("Delay Settings")]
     [Tooltip("シーン開始直後のFade演出待機時間")]
@@ -28,13 +33,21 @@ public class InGameManager : MonoBehaviour
     private int currentPhase;
     private bool isTransitioning;
     private bool isGameCleared;
+
     private Coroutine transitionCoroutine;
+    private ClearUI clearUI;
+
+    // =========================================================
+    // Unity Lifecycle
+    // =========================================================
 
     private void Start()
     {
         if (enemySpawnController == null)
         {
-            Debug.LogError("InGameManager: EnemySpawnControllerが設定されていません。");
+            Debug.LogError(
+                "InGameManager: EnemySpawnControllerが設定されていません。"
+            );
             enabled = false;
             return;
         }
@@ -42,25 +55,67 @@ public class InGameManager : MonoBehaviour
         if (ResourceManager.Instance == null ||
             !ResourceManager.Instance.IsLoaded)
         {
-            Debug.LogError("InGameManager: ResourceManagerのデータが読み込まれていません。");
+            Debug.LogError(
+                "InGameManager: ResourceManagerのデータが読み込まれていません。"
+            );
             enabled = false;
             return;
         }
 
+        if (UIManager.Instance == null)
+        {
+            Debug.LogError(
+                "InGameManager: UIManagerが存在しません。"
+            );
+            enabled = false;
+            return;
+        }
+
+        // MainUI生成
+        UIManager.Instance.CreateMainUI();
+
         enemySpawnController.OnPhaseCleared += HandlePhaseCleared;
-        transitionCoroutine = StartCoroutine(GameStartSequence());
+
+        transitionCoroutine =
+            StartCoroutine(GameStartSequence());
     }
+
+    private void OnDestroy()
+    {
+        if (enemySpawnController != null)
+        {
+            enemySpawnController.OnPhaseCleared -= HandlePhaseCleared;
+        }
+
+        if (clearUI != null)
+        {
+            clearUI.OnTitleButtonClicked -= HandleTitleButtonClicked;
+        }
+
+        if (transitionCoroutine != null)
+        {
+            StopCoroutine(transitionCoroutine);
+            transitionCoroutine = null;
+        }
+    }
+
+    // =========================================================
+    // Game Start
+    // =========================================================
 
     private IEnumerator GameStartSequence()
     {
         yield return new WaitForSeconds(gameStartDelay);
+
         yield return StartPhaseSequence(1);
+
         transitionCoroutine = null;
     }
 
     private IEnumerator StartPhaseSequence(int phaseNum)
     {
-        GameObject phaseStartUI = UIManager.Instance.CreatePhaseStartUI();
+        GameObject phaseStartUI =
+            UIManager.Instance.CreatePhaseStartUI();
 
         yield return new WaitForSeconds(phaseStartDelay);
 
@@ -71,6 +126,10 @@ public class InGameManager : MonoBehaviour
 
         PhaseStart(phaseNum);
     }
+
+    // =========================================================
+    // Phase Management
+    // =========================================================
 
     /// <summary>
     /// 指定されたPhaseを開始する。
@@ -88,11 +147,13 @@ public class InGameManager : MonoBehaviour
         if (phaseData == null)
         {
             Debug.LogError(
-                $"InGameManager: Phase {phaseNum} のデータが存在しません。");
+                $"InGameManager: Phase {phaseNum} のデータが存在しません。"
+            );
             return;
         }
 
         currentPhase = phaseNum;
+
         enemySpawnController.StartSpawn(phaseNum);
 
         Debug.Log($"Phase {currentPhase} Start");
@@ -100,18 +161,23 @@ public class InGameManager : MonoBehaviour
 
     private void HandlePhaseCleared(int phaseNum)
     {
-        if (phaseNum != currentPhase || isTransitioning || isGameCleared)
+        if (phaseNum != currentPhase ||
+            isTransitioning ||
+            isGameCleared)
         {
             return;
         }
 
         isTransitioning = true;
-        transitionCoroutine = StartCoroutine(PhaseEndSequence());
+
+        transitionCoroutine =
+            StartCoroutine(PhaseEndSequence());
     }
 
     private IEnumerator PhaseEndSequence()
     {
-        GameObject phaseEndUI = UIManager.Instance.CreatePhaseEndUI();
+        GameObject phaseEndUI =
+            UIManager.Instance.CreatePhaseEndUI();
 
         yield return new WaitForSeconds(phaseEndDelay);
 
@@ -138,6 +204,10 @@ public class InGameManager : MonoBehaviour
         transitionCoroutine = null;
     }
 
+    // =========================================================
+    // Game Clear
+    // =========================================================
+
     private void GameClear()
     {
         if (isGameCleared)
@@ -146,22 +216,41 @@ public class InGameManager : MonoBehaviour
         }
 
         isGameCleared = true;
-        UIManager.Instance.CreateClearUI();
+
+        // ClearUI生成
+        clearUI = UIManager.Instance.CreateClearUI();
+
+        if (clearUI == null)
+        {
+            Debug.LogError(
+                "InGameManager: ClearUIの生成に失敗しました。"
+            );
+            return;
+        }
+
+        // イベント購読
+        clearUI.OnTitleButtonClicked += HandleTitleButtonClicked;
 
         Debug.Log("Game Clear");
     }
 
-    private void OnDestroy()
+    /// <summary>
+    /// タイトルへ戻るボタンのクリックイベント。
+    /// </summary>
+    private void HandleTitleButtonClicked()
     {
-        if (enemySpawnController != null)
+        if (!isGameCleared)
         {
-            enemySpawnController.OnPhaseCleared -= HandlePhaseCleared;
+            return;
         }
 
-        if (transitionCoroutine != null)
+        // イベント購読解除
+        if (clearUI != null)
         {
-            StopCoroutine(transitionCoroutine);
-            transitionCoroutine = null;
+            clearUI.OnTitleButtonClicked -= HandleTitleButtonClicked;
         }
+
+        // タイトルシーンへ遷移
+        SceneManager.LoadScene(titleSceneName);
     }
 }

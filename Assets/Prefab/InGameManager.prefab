@@ -44,7 +44,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8f505808b2aa84c4db5fa5203f028a21, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGameManager
-  enemySpawner: {fileID: 0}
+  enemySpawnController: {fileID: 0}
+  titleSceneName: TitleScene
   gameStartDelay: 1
-  phaseStartDelay: 1
-  phaseEndDelay: 1
+  phaseStartDelay: 2
+  phaseEndDelay: 2

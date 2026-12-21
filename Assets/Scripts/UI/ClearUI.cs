@@ -1,16 +1,49 @@
+using System;
 using UnityEngine;
+using UnityEngine.UI;
 
+/// <summary>
+/// ゲームクリア画面のUIを管理する。
+/// タイトルへ戻るボタンのクリックイベントを公開する。
+/// </summary>
 public class ClearUI : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    [Header("UI References")]
+    [SerializeField]
+    private Button titleButton;
+
+    public event Action OnTitleButtonClicked;
+
+    private void Awake()
     {
-        
+        if (titleButton == null)
+        {
+            Debug.LogError(
+                "ClearUI: TitleButtonが設定されていません。"
+            );
+            return;
+        }
+
+        titleButton.onClick.AddListener(
+            HandleTitleButtonClicked
+        );
     }
 
-    // Update is called once per frame
-    void Update()
+    private void OnDestroy()
     {
-        
+        if (titleButton != null)
+        {
+            titleButton.onClick.RemoveListener(
+                HandleTitleButtonClicked
+            );
+        }
+    }
+
+    /// <summary>
+    /// タイトルボタンのクリックイベント。
+    /// </summary>
+    private void HandleTitleButtonClicked()
+    {
+        OnTitleButtonClicked?.Invoke();
     }
 }

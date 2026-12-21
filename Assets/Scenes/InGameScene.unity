@@ -783,10 +783,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CharacterManager
   playerHealth: {fileID: 9072400605577647433}
   enemyPrefabs:
-  - EnemyID: Normal_Enemy
-    EnemyPrefab: {fileID: 9138938374761171146, guid: 5f5d6b7f0a6b4f547b4d9347be5b1e70, type: 3}
-  - EnemyID: Strong_Enemy
-    EnemyPrefab: {fileID: 9138938374761171146, guid: 5f5d6b7f0a6b4f547b4d9347be5b1e70, type: 3}
+  - EnemyID: Enemy_Normal
+    EnemyPrefab: {fileID: 2082177814683561256, guid: 5f5d6b7f0a6b4f547b4d9347be5b1e70, type: 3}
+  - EnemyID: Enemy_Strong
+    EnemyPrefab: {fileID: 2082177814683561256, guid: 5f5d6b7f0a6b4f547b4d9347be5b1e70, type: 3}
   spawnPoints:
   - {fileID: 190591654}
   - {fileID: 2027725804}
@@ -966,7 +966,7 @@ PrefabInstance:
     - target: {fileID: 5637817640201733178, guid: 5333951535c4a1d46b8e5b97d5436658, type: 3}
       propertyPath: enemySpawnController
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 1784406320}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

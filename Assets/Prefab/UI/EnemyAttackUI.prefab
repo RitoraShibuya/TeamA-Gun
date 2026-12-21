@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3387132067359111002}
   - component: {fileID: 1603342449124619936}
   m_Layer: 5
-  m_Name: Image
+  m_Name: Effect
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35,7 +35,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_SizeDelta: {x: 200, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3387132067359111002
 CanvasRenderer:
@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: 06905e50841979a4c82158738ec86bc9, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -87,7 +87,7 @@ GameObject:
   - component: {fileID: 1702386657820340844}
   - component: {fileID: 7188331215883242165}
   m_Layer: 5
-  m_Name: Image
+  m_Name: Core
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -140,7 +140,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: b9f0279310a1ba4479d829148f11710b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -200,9 +200,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d23afc6e72363e9478c2b03b1b7a384d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAttackUI
-  imageRectTransform: {fileID: 0}
-  image: {fileID: 0}
-  stateImage: {fileID: 0}
-  prepareSprite: {fileID: 0}
-  attackSprite: {fileID: 0}
+  imageRectTransform: {fileID: 6990341000809801926}
+  image: {fileID: 1603342449124619936}
+  stateImage: {fileID: 7188331215883242165}
+  prepareSprite: {fileID: 21300000, guid: 2477d868d5e52d3438597969b2409d3d, type: 3}
+  attackSprite: {fileID: 21300000, guid: b9f0279310a1ba4479d829148f11710b, type: 3}
   maxScale: 1

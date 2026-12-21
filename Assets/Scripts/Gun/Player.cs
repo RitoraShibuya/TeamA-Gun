@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 /// <summary>
@@ -10,19 +9,23 @@ using UnityEngine;
 public class Player : MonoBehaviour, ScoreInterface
 {
     [Header("Player Settings")]
-    [SerializeField] private int playerId;
+    [SerializeField]
+    private int playerId;
 
     [Header("References")]
-    [SerializeField] private Camera targetCamera;
-    [SerializeField] private HealthComponent healthComponent;
+    [SerializeField]
+    private Camera targetCamera;
 
     [Header("Shooting Settings")]
     [Tooltip("1発あたりの基本ダメージ")]
     [SerializeField, Min(0)]
     private int damage = 1;
 
-    [SerializeField] private float maxShootDistance = 1000f;
-    [SerializeField] private LayerMask hitLayers = ~0;
+    [SerializeField]
+    private float maxShootDistance = 1000f;
+
+    [SerializeField]
+    private LayerMask hitLayers = ~0;
 
     // PlayerUI
     private PlayerUI playerUI;
@@ -32,9 +35,6 @@ public class Player : MonoBehaviour, ScoreInterface
 
     // スコア
     private int score;
-
-    // 最後に命中したオブジェクト
-    private GameObject lastHitObject;
 
     public int PlayerId => playerId;
     public int Score => score;
@@ -46,11 +46,6 @@ public class Player : MonoBehaviour, ScoreInterface
         {
             targetCamera = Camera.main;
         }
-
-        if (healthComponent == null)
-        {
-            Debug.LogError("Player: HealthComponentが設定されていません。");
-        }
     }
 
     private void Start()
@@ -60,12 +55,6 @@ public class Player : MonoBehaviour, ScoreInterface
         if (playerUI != null)
         {
             UpdateScoreUI();
-
-            if (healthComponent != null)
-            {
-                playerUI.UpdateHealth(healthComponent.CurrentHealth);
-            }
-
             playerUI.UpdateCrosshair(aimPosition);
         }
     }
@@ -125,17 +114,16 @@ public class Player : MonoBehaviour, ScoreInterface
 
         Ray ray = targetCamera.ScreenPointToRay(aimPosition);
 
-        if (!Physics.Raycast(
+        RaycastHit2D hit = Physics2D.GetRayIntersection(
             ray,
-            out RaycastHit hit,
             maxShootDistance,
-            hitLayers))
+            hitLayers
+        );
+
+        if (hit.collider == null)
         {
-            lastHitObject = null;
             return;
         }
-
-        lastHitObject = hit.collider.gameObject;
 
         ProcessHit(hit);
     }
@@ -143,7 +131,7 @@ public class Player : MonoBehaviour, ScoreInterface
     /// <summary>
     /// 命中したオブジェクトのタグを判定する。
     /// </summary>
-    private void ProcessHit(RaycastHit hit)
+    private void ProcessHit(RaycastHit2D hit)
     {
         GameObject hitObject = hit.collider.gameObject;
 
@@ -165,7 +153,7 @@ public class Player : MonoBehaviour, ScoreInterface
     /// <summary>
     /// 命中対象にダメージを与える。
     /// </summary>
-    private void ApplyDamage(RaycastHit hit, HitType hitType)
+    private void ApplyDamage(RaycastHit2D hit, HitType hitType)
     {
         HealthComponent targetHealth =
             hit.collider.GetComponentInParent<HealthComponent>();
@@ -209,10 +197,6 @@ public class Player : MonoBehaviour, ScoreInterface
     /// </summary>
     private void UpdateScoreUI()
     {
-        if (playerUI != null)
-        {
-            playerUI.UpdateScore(score);
-        }
     }
 
     /// <summary>

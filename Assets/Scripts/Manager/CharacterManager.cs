@@ -40,6 +40,20 @@ public class CharacterManager : MonoBehaviour
     /// </summary>
     public event Action<EnemyBase> OnEnemyDied;
 
+
+
+    private void Start()
+    {
+        if (UIManager.Instance == null)
+        {
+            Debug.LogError(
+                "CharacterManager: UIManagerが見つかりません。");
+            return;
+        }
+
+        UIManager.Instance.CreateEnemyUI();
+    }
+
     /// <summary>
     /// 指定EnemyIDのPrefabを、指定数だけ生成する。
     /// 成功した生成数を返す。
