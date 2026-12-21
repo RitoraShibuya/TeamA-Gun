@@ -1,10 +1,11 @@
+
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Player用の攻撃対象オブジェクトとEnemyの生成・管理を担当する。
-/// Playerクラスには依存せず、攻撃対象はGameObjectとして扱う。
+/// Enemyの生成・管理を担当するクラス。
+/// Playerの共通HealthComponentをEnemyに渡す。
 /// </summary>
 public class CharacterManager : MonoBehaviour
 {
@@ -18,10 +19,10 @@ public class CharacterManager : MonoBehaviour
         public EnemyBase EnemyPrefab;
     }
 
-    [Header("Player Attack Targets")]
-    [Tooltip("P1～P4に対応する攻撃対象GameObject。テスト時は必要な枠だけ設定する。")]
+    [Header("Player Health")]
+    [Tooltip("全Enemyが攻撃する共通のPlayer HealthComponent")]
     [SerializeField]
-    private GameObject[] attackTargets;
+    private HealthComponent playerHealth;
 
     [Header("Enemy Prefabs")]
     [SerializeField]
@@ -40,45 +41,6 @@ public class CharacterManager : MonoBehaviour
     public event Action<EnemyBase> OnEnemyDied;
 
     /// <summary>
-    /// 登録されている有効な攻撃対象からランダムに1つ選択する。
-    /// </summary>
-    public GameObject GetRandomAttackTarget()
-    {
-        List<GameObject> availableTargets = new List<GameObject>();
-
-        if (attackTargets == null)
-        {
-            return null;
-        }
-
-        foreach (GameObject target in attackTargets)
-        {
-            if (target == null || !target.activeInHierarchy)
-            {
-                continue;
-            }
-
-            HealthComponent health =
-                target.GetComponent<HealthComponent>();
-
-            if (health == null || health.CurrentHealth <= 0)
-            {
-                continue;
-            }
-
-            availableTargets.Add(target);
-        }
-
-        if (availableTargets.Count == 0)
-        {
-            return null;
-        }
-
-        int index = UnityEngine.Random.Range(0, availableTargets.Count);
-        return availableTargets[index];
-    }
-
-    /// <summary>
     /// 指定EnemyIDのPrefabを、指定数だけ生成する。
     /// 成功した生成数を返す。
     /// </summary>
@@ -86,6 +48,13 @@ public class CharacterManager : MonoBehaviour
     {
         if (count <= 0)
         {
+            return 0;
+        }
+
+        if (playerHealth == null)
+        {
+            Debug.LogError(
+                "CharacterManager: Player Healthが設定されていません。");
             return 0;
         }
 
@@ -100,7 +69,8 @@ public class CharacterManager : MonoBehaviour
 
         if (spawnPoints == null || spawnPoints.Length == 0)
         {
-            Debug.LogError("CharacterManager: SpawnPointが設定されていません。");
+            Debug.LogError(
+                "CharacterManager: SpawnPointが設定されていません。");
             return 0;
         }
 
@@ -121,7 +91,8 @@ public class CharacterManager : MonoBehaviour
 
             if (availablePoints.Count == 0)
             {
-                Debug.LogError("CharacterManager: 有効なSpawnPointがありません。");
+                Debug.LogError(
+                    "CharacterManager: 有効なSpawnPointがありません。");
                 break;
             }
 
@@ -134,7 +105,8 @@ public class CharacterManager : MonoBehaviour
             EnemyBase enemy = Instantiate(
                 prefab,
                 spawnPoint.position,
-                spawnPoint.rotation);
+                spawnPoint.rotation
+            );
 
             if (enemy == null)
             {
@@ -144,7 +116,9 @@ public class CharacterManager : MonoBehaviour
             enemy.OnDied += HandleEnemyDied;
             activeEnemies.Add(enemy);
 
-            enemy.Initialize(this);
+            // 共通のPlayer HealthComponentをEnemyに渡す。
+            enemy.Initialize(playerHealth);
+
             successCount++;
         }
 
@@ -167,6 +141,9 @@ public class CharacterManager : MonoBehaviour
         OnEnemyDied?.Invoke(enemy);
     }
 
+    /// <summary>
+    /// EnemyIDに対応するPrefabを取得する。
+    /// </summary>
     private EnemyBase GetEnemyPrefab(string enemyID)
     {
         if (enemyPrefabs == null)
@@ -186,6 +163,9 @@ public class CharacterManager : MonoBehaviour
         return null;
     }
 
+    /// <summary>
+    /// 破棄時にEnemyとのイベント購読を解除する。
+    /// </summary>
     private void OnDestroy()
     {
         foreach (EnemyBase enemy in activeEnemies)

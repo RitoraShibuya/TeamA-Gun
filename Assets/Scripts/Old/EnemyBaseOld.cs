@@ -8,9 +8,12 @@ using UnityEngine.AI;
 /// ステータス、移動、攻撃頻度、アニメーション、死亡処理を管理する。
 /// HP管理はHealthComponentに委譲する。
 /// </summary>
-[RequireComponent(typeof(HealthComponent))]
-public abstract class EnemyBase : MonoBehaviour
+
+
+//[RequireComponent(typeof(HealthComponent))]
+public abstract class EnemyBaseOld : MonoBehaviour
 {
+    /*
     [Header("References")]
     [SerializeField]
     private HealthComponent healthComponent;
@@ -403,4 +406,6 @@ public abstract class EnemyBase : MonoBehaviour
 
         Destroy(gameObject, 2.0f);
     }
+    */
 }
+

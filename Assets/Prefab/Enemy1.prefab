@@ -10,11 +10,11 @@ GameObject:
   m_Component:
   - component: {fileID: 6114756492446784527}
   - component: {fileID: 1684593207356852566}
-  - component: {fileID: 9138938374761171146}
+  - component: {fileID: 2082177814683561256}
   - component: {fileID: 3061297668348275076}
   - component: {fileID: 8289911058356650154}
   m_Layer: 3
-  m_Name: Enemy1 1
+  m_Name: Enemy1
   m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -49,7 +49,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HealthComponent
   maxHealth: 100
   weakPointMultiplier: 2
---- !u!114 &9138938374761171146
+--- !u!114 &2082177814683561256
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -58,18 +58,16 @@ MonoBehaviour:
   m_GameObject: {fileID: 6913794612521451513}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: da6e9e4cd983b5a4bab4517aad7844ac, type: 3}
+  m_Script: {fileID: 11500000, guid: 61d6de3d4dee99b49aa53ccd0b42f930, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy1
   healthComponent: {fileID: 1684593207356852566}
-  navMeshAgent: {fileID: 0}
-  animator: {fileID: 0}
-  attackInterval: 2
+  animator: {fileID: 8289911058356650154}
+  spawnDuration: 1
+  attackInterval: 3
   killScore: 100
-  moveSpeed: 10
   attackDamage: 1
-  attackDelay: 0.5
-  targetRetryInterval: 0.5
+  attackDuration: 1
 --- !u!212 &3061297668348275076
 SpriteRenderer:
   serializedVersion: 2
