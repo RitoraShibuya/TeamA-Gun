@@ -9,7 +9,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1788849038750668350}
-  - component: {fileID: 7084182447606021812}
   - component: {fileID: 822265039355763527}
   - component: {fileID: 4333652282738268260}
   m_Layer: 0
@@ -34,21 +33,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &7084182447606021812
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5348010555243658783}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8271c5618ffb5954d8d35bfb584d222b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GunController
-  player: {fileID: 822265039355763527}
-  sensitivity: 1
-  offset: {x: 0, y: 0}
 --- !u!114 &822265039355763527
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -63,7 +47,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Player
   playerId: 0
   targetCamera: {fileID: 0}
-  healthComponent: {fileID: 4333652282738268260}
   damage: 1
   maxShootDistance: 1000
   hitLayers:
